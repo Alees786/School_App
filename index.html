@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>The Registry — School Management</title>
+<meta name="description" content="Student, teacher, attendance and grade management.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================== LOGIN VIEW ============================== -->
+<div id="loginView" class="login-view">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="login-crest">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <h1>The Registry</h1>
+    <p class="login-sub">Sign in to your school workspace</p>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="field">
+      <label for="loginUsername">Username</label>
+      <input type="text" id="loginUsername" placeholder="e.g. admin" required>
+    </div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+      <span id="loginBtnText">Sign In</span>
+    </button>
+
+    <p class="login-hint">First time here? Run the <strong>setupSheets</strong> function in your Apps Script project to create a default login — see README.</p>
+  </form>
+</div>
+
+<!-- ============================== APP SHELL ============================== -->
+<div id="appShell" class="app-shell hidden">
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div class="sidebar-title">The Registry<span>School Management</span></div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-item active staff-only" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item staff-only" data-view="students">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
+        Students
+      </div>
+      <div class="nav-item staff-only" data-view="teachers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/><path d="M7 10l3 2 4-4"/></svg>
+        Teachers
+      </div>
+      <div class="nav-item staff-only" data-view="classes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        Classes
+      </div>
+      <div class="nav-item staff-only" data-view="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/><path d="M8.5 14l2 2 4-4"/></svg>
+        Attendance
+      </div>
+      <div class="nav-item staff-only" data-view="grades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>
+        Grades
+      </div>
+
+      <div class="nav-item student-only hidden" data-view="myprofile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+        My Profile
+      </div>
+      <div class="nav-item student-only hidden" data-view="myattendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/><path d="M8.5 14l2 2 4-4"/></svg>
+        My Attendance
+      </div>
+      <div class="nav-item student-only hidden" data-view="mygrades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>
+        My Grades
+      </div>
+
+      <div class="nav-section-label admin-only hidden">Administration</div>
+      <div class="nav-item admin-only hidden" data-view="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Logins
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-meta">
+          <div class="user-name" id="userName">—</div>
+          <div class="user-role" id="userRoleLabel">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="mobile-topbar">
+    <button id="menuToggle" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="mt-title" id="mobileTitle">Dashboard</span>
+  </div>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <section class="page-view" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow" id="todayDateLabel">—</div>
+          <h2 id="dashGreeting">Welcome back</h2>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="seal-card" id="sealCard">
+        <div class="seal-ring">
+          <svg viewBox="0 0 96 96">
+            <circle class="seal-ring-track" cx="48" cy="48" r="42"/>
+            <circle class="seal-ring-fill" id="sealRingFill" cx="48" cy="48" r="42" stroke-dasharray="264" stroke-dashoffset="264"/>
+          </svg>
+          <div class="seal-ring-text" id="sealRingText">—</div>
+        </div>
+        <div class="seal-copy">
+          <div class="seal-date">Today's Attendance</div>
+          <h3 id="sealHeadline">No attendance marked yet</h3>
+          <p id="sealSub">Mark today's attendance to see the seal fill in.</p>
+        </div>
+      </div>
+
+      <div class="dash-columns">
+        <div class="panel">
+          <div class="panel-header"><h3>Recently Added Students</h3></div>
+          <div class="panel-body" id="recentStudentsPanel"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Classes Overview</h3></div>
+          <div class="panel-body" id="classesOverviewPanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="page-view hidden" id="view-students">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Roster</div>
+          <h2>Students</h2>
+          <p class="page-desc">Every enrolled student, ledgered in one place.</p>
+        </div>
+        <div class="page-actions admin-only hidden">
+          <button class="btn btn-primary" id="addStudentBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Student
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="studentSearch" placeholder="Search students…">
+        </div>
+        <select class="filter-select" id="studentClassFilter"><option value="">All classes</option></select>
+      </div>
+
+      <div class="table-wrap responsive-table" id="studentsTableWrap"></div>
+    </section>
+
+    <!-- TEACHERS -->
+    <section class="page-view hidden" id="view-teachers">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Faculty</div>
+          <h2>Teachers</h2>
+          <p class="page-desc">Staff records and subject assignments.</p>
+        </div>
+        <div class="page-actions admin-only hidden">
+          <button class="btn btn-primary" id="addTeacherBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Teacher
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="teacherSearch" placeholder="Search teachers…">
+        </div>
+      </div>
+
+      <div class="table-wrap responsive-table" id="teachersTableWrap"></div>
+    </section>
+
+    <!-- CLASSES -->
+    <section class="page-view hidden" id="view-classes">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Structure</div>
+          <h2>Classes &amp; Sections</h2>
+          <p class="page-desc">The grade levels and sections your school runs.</p>
+        </div>
+        <div class="page-actions admin-only hidden">
+          <button class="btn btn-primary" id="addClassBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Class
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap responsive-table" id="classesTableWrap"></div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="page-view hidden" id="view-attendance">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Daily Register</div>
+          <h2>Attendance</h2>
+          <p class="page-desc">Mark and review attendance by class and date.</p>
+        </div>
+      </div>
+
+      <div class="attendance-controls">
+        <div class="field">
+          <label for="attDate">Date</label>
+          <input type="date" id="attDate">
+        </div>
+        <div class="field">
+          <label for="attClass">Class</label>
+          <select id="attClass"><option value="">Select class</option></select>
+        </div>
+        <button class="btn btn-secondary" id="attLoadBtn">Load Register</button>
+        <button class="btn btn-primary" id="attSaveBtn" style="margin-left:auto;">Save Attendance</button>
+      </div>
+
+      <div class="attendance-list" id="attendanceList">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/></svg>
+          <strong>No register loaded</strong>
+          <p>Choose a class and date, then Load Register.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRADES -->
+    <section class="page-view hidden" id="view-grades">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Academics</div>
+          <h2>Grades</h2>
+          <p class="page-desc">Record exam marks and review student performance.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="addGradeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Grade Entry
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select class="filter-select" id="gradeClassFilter"><option value="">All classes</option></select>
+        <select class="filter-select" id="gradeStudentFilter"><option value="">All students</option></select>
+      </div>
+
+      <div class="table-wrap responsive-table" id="gradesTableWrap"></div>
+    </section>
+
+    <!-- USERS (ADMIN ONLY) -->
+    <section class="page-view hidden" id="view-users">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Access</div>
+          <h2>Logins</h2>
+          <p class="page-desc">Who can sign in, and what they can do.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="addUserBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Login
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap responsive-table" id="usersTableWrap"></div>
+    </section>
+
+    <!-- MY PROFILE (STUDENT) -->
+    <section class="page-view hidden" id="view-myprofile">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">My Record</div>
+          <h2>My Profile</h2>
+          <p class="page-desc">Your student record, on file with the school.</p>
+        </div>
+      </div>
+      <div id="myProfileCard"></div>
+    </section>
+
+    <!-- MY ATTENDANCE (STUDENT) -->
+    <section class="page-view hidden" id="view-myattendance">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">My Record</div>
+          <h2>My Attendance</h2>
+          <p class="page-desc" id="myAttendanceSummary">Your attendance history.</p>
+        </div>
+      </div>
+      <div class="table-wrap responsive-table" id="myAttendanceTableWrap"></div>
+    </section>
+
+    <!-- MY GRADES (STUDENT) -->
+    <section class="page-view hidden" id="view-mygrades">
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">My Record</div>
+          <h2>My Grades</h2>
+          <p class="page-desc">Your exam results, as entered by your teachers.</p>
+        </div>
+      </div>
+      <div class="table-wrap responsive-table" id="myGradesTableWrap"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================== MODAL ============================== -->
+<div class="modal hidden" id="modal">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<!-- ============================== TOASTS ============================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
